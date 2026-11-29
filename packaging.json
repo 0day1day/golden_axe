@@ -5,7 +5,7 @@
   "BundleIdentifier": "com.deanthecoder.goldenaxe",
   "Executable": "GoldenAxe",
   "Project": "GoldenAxe/GoldenAxe.csproj",
-  "Version": "0.7",
+  "Version": "0.8",
   "PublishArgs": [
     "-c",
     "Release",
