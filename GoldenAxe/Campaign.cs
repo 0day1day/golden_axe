@@ -9,8 +9,8 @@
 // THE SOFTWARE IS PROVIDED AS IS, WITHOUT WARRANTY OF ANY KIND.
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
-using System.Threading;
 using Avalonia.Input;
 using DTC.Core;
 
@@ -18,6 +18,7 @@ namespace GoldenAxe;
 
 internal sealed class Campaign : IDisposable
 {
+    private const int TitleIdleSeconds = 15;
     private const int EndFadeTicks = 45;
     private const int StageEndTicks = 180;
     internal const int IntroFadeTicks = 20;
@@ -27,19 +28,18 @@ internal sealed class Campaign : IDisposable
     private Game m_game;
     private ArcadeAudio m_audio;
     private ArcadeRenderer m_renderer;
-    private readonly CodedController m_controller = new();
+    private CodedController m_controller;
     private readonly KeyboardController m_keyboard = new();
-    private readonly bool m_demo;
+    private readonly HashSet<Key> m_pressedKeys = [];
     private readonly PixelScreenData m_pixels;
     private double m_accumulator;
     private int m_endTicks;
-    private int m_requestedCharacter = -1;
     private Rgb[][] m_fadePalettes;
     private ArcadeTitleCard m_intro;
     private int m_introTicks;
     private ArcadeTitleCard m_title;
     private AnimatedTitle m_animatedTitle;
-    private int m_titleTicks;
+    private double? m_titleSeconds;
     private HeroSelection m_selection;
     private bool m_fadeInTitle;
     private IArcadeMap m_map;
@@ -54,30 +54,31 @@ internal sealed class Campaign : IDisposable
         var duration = game.RescuingCaptives ? CastleRescue.FadeTicks : EndFadeTicks;
         return fadeTicks < duration ? Math.Clamp(fadeTicks * 30 / duration, 0, 30) : Math.Min(30, game.TickCount);
     }
-    private bool IsInteractive => !m_demo;
+    private bool IsInteractive => m_controller == null;
+
     public void SetKey(Key key, bool down)
     {
-        var character = key switch
+        if (!down)
         {
-            Key.D1 or Key.NumPad1 => 0,
-            Key.D2 or Key.NumPad2 => 1,
-            Key.D3 or Key.NumPad3 => 2,
-            _ => -1
-        };
-        if (character >= 0)
-        {
-            if (down && m_selection != null)
-                Interlocked.Exchange(ref m_requestedCharacter, character);
-            else if (down && HeroPreference.Selected != character)
-            {
-                HeroPreference.Selected = character;
-                Interlocked.Exchange(ref m_requestedCharacter, character);
-            }
+            m_pressedKeys.Remove(key);
+            m_keyboard.SetKey(key, false);
             return;
         }
-        m_keyboard.SetKey(key, down);
+        if (!m_pressedKeys.Add(key))
+            return;
+        if (!IsInteractive)
+            StartCycle();
+        else if (m_introTicks == 0 && m_titleSeconds.HasValue)
+            StartSelection(demo: false);
+        else
+            m_keyboard.SetKey(key, true);
     }
-    public void ClearInput() => m_keyboard.Clear();
+
+    public void ClearInput()
+    {
+        m_pressedKeys.Clear();
+        m_keyboard.Clear();
+    }
 
     public void Dispose()
     {
@@ -87,9 +88,8 @@ internal sealed class Campaign : IDisposable
         m_map?.Dispose();
     }
 
-    public Campaign(bool demo, bool sound)
+    public Campaign(bool sound)
     {
-        m_demo = demo;
         LoadArea(0);
         m_pixels = new PixelScreenData(ArcadeData.Width, ArcadeData.Height, m_data.Palette);
         m_intro = ArcadeTitleCard.Load("intro.png", m_data.Palette.Length);
@@ -104,6 +104,12 @@ internal sealed class Campaign : IDisposable
 
     public void Update(double elapsed)
     {
+        if (m_introTicks == 0 && m_titleSeconds is double titleAge)
+        {
+            m_titleSeconds = titleAge + Math.Max(elapsed, 0);
+            if (m_titleSeconds >= TitleIdleSeconds)
+                StartSelection(demo: true);
+        }
         if (m_map == null)
             m_accumulator += Math.Clamp(elapsed, 0, 0.1);
         else
@@ -114,7 +120,7 @@ internal sealed class Campaign : IDisposable
                 m_map.Draw(m_pixels, null, double.PositiveInfinity);
                 m_map.Dispose();
                 m_map = null;
-                ClearInput();
+                m_keyboard.Clear();
                 FinishMap();
                 return;
             }
@@ -125,37 +131,30 @@ internal sealed class Campaign : IDisposable
             if (m_introTicks > 0)
             {
                 if (--m_introTicks == 0)
-                    ClearInput();
+                    m_keyboard.Clear();
                 continue;
             }
-            if (m_titleTicks > 0)
-            {
-                if (--m_titleTicks == 0)
-                    ClearInput();
+            if (m_titleSeconds.HasValue)
                 continue;
-            }
 
-            var requested = Interlocked.Exchange(ref m_requestedCharacter, -1);
             if (m_selection != null)
             {
-                if (m_selection.Tick(IsInteractive ? m_keyboard.Read() : default, requested))
+                if (m_selection.Tick(IsInteractive ? m_keyboard.Read() : default))
                 {
                     int hero = m_selection.Hero;
                     if (IsInteractive)
                         HeroPreference.Selected = hero;
                     if (m_game.Character != HeroDefinition.All[hero])
-                        StartGame(1, hero);
+                        StartGame(hero);
                     m_selection = null;
-                    ClearInput();
+                    m_keyboard.Clear();
                 }
                 continue;
             }
-            if (requested >= 0)
-                m_game.SelectCharacter(requested);
             m_game.Tick(IsInteractive ? m_keyboard.Read() : m_controller.Read(m_game));
             if ((m_game.Complete || m_game.GameOver) && ++m_endTicks >= EndDelayTicks(m_game))
             {
-                ClearInput();
+                m_keyboard.Clear();
                 if (m_game.GameOver)
                 {
                     StartCycle();
@@ -182,9 +181,9 @@ internal sealed class Campaign : IDisposable
         var fade = FadeLevel(m_game, m_endTicks);
         if (m_audio is { } audio)
         {
-            var music = m_introTicks > 0 ? 0 : m_titleTicks > 0 || m_selection != null ? 0xc5 :
+            var music = m_introTicks > 0 ? 0 : m_titleSeconds.HasValue || m_selection != null ? 0xc5 :
                 m_map != null ? 0xc7 : ArcadeMusic.ForGame(m_game);
-            var levelVisible = m_map == null && m_introTicks == 0 && m_titleTicks == 0 && m_selection == null;
+            var levelVisible = m_map == null && m_introTicks == 0 && !m_titleSeconds.HasValue && m_selection == null;
             audio.Update(music, elapsed, levelVisible ? fade / 30f : m_selection?.Brightness ?? 1f);
         }
         Draw(fade);
@@ -209,21 +208,17 @@ internal sealed class Campaign : IDisposable
             return;
         }
 
-        if (m_titleTicks > 0)
+        if (m_titleSeconds is double titleSeconds)
         {
-            var palette = m_animatedTitle?.Palette ?? m_title.Palette;
+            var tick = (int)(titleSeconds * 60);
+            var brightness = m_fadeInTitle ? Math.Min(1, tick / (double)IntroFadeTicks) : 1;
             if (m_animatedTitle != null)
             {
-                var tick = AnimatedTitle.DurationTicks - m_titleTicks;
-                m_animatedTitle.Draw(pixels, palette, tick);
-                if (m_fadeInTitle && tick < IntroFadeTicks)
-                    ArcadeTitleCard.ApplyBrightness(pixels, tick / (double)IntroFadeTicks);
-                return;
+                m_animatedTitle.Draw(pixels, m_animatedTitle.Palette, tick, TitleIdleSeconds * 60);
+                ArcadeTitleCard.ApplyBrightness(pixels, brightness);
             }
-            var brightness = m_fadeInTitle
-                ? Math.Min(1.0, (ArcadeTitleCard.DurationTicks - m_titleTicks) / (double)IntroFadeTicks)
-                : 1.0;
-            m_title.Draw(pixels, palette, brightness);
+            else
+                m_title.Draw(pixels, m_title.Palette, brightness);
             return;
         }
 
@@ -253,20 +248,32 @@ internal sealed class Campaign : IDisposable
 
     private void StartCycle()
     {
-        const int stage = 1;
-        LoadArea((stage - 1) / 2);
-        int hero = HeroPreference.Selected;
-        StartGame(stage, hero);
-        m_selection = HeroSelection.Load(m_data, hero, demo: !IsInteractive, playSound: m_game.PlaySound);
-        Interlocked.Exchange(ref m_requestedCharacter, -1);
+        m_map?.Dispose();
+        m_map = null;
+        m_selection = null;
+        m_controller = null;
+        m_keyboard.Clear();
+        m_accumulator = 0;
         m_endTicks = 0;
+        LoadArea(0);
+        StartGame(HeroPreference.Selected);
         m_fadeInTitle = m_introTicks > 0;
-        m_titleTicks = m_animatedTitle != null ? AnimatedTitle.DurationTicks : m_title == null ? 0 : ArcadeTitleCard.DurationTicks;
+        m_titleSeconds = 0;
+        if (m_title == null && m_animatedTitle == null)
+            StartSelection(demo: false);
     }
 
-    private void StartGame(int stage, int hero)
+    private void StartSelection(bool demo)
     {
-        m_game = new Game(m_data, hero, startInCamp: stage % 2 == 0, playOpening: stage == 1);
+        m_titleSeconds = null;
+        m_controller = demo ? new CodedController() : null;
+        m_selection = HeroSelection.Load(m_data, HeroPreference.Selected, demo, m_game.PlaySound);
+        m_keyboard.Clear();
+    }
+
+    private void StartGame(int hero)
+    {
+        m_game = new Game(m_data, hero, playOpening: true);
         if (m_audio != null)
             m_game.PlaySound = m_audio.Play;
     }

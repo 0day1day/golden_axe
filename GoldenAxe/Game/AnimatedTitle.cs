@@ -14,7 +14,6 @@ namespace GoldenAxe;
 internal sealed class AnimatedTitle
 {
     private const int FirstTick = 384;
-    internal const int DurationTicks = 944 - FirstTick;
     private const int Width = ArcadeData.Width, Height = ArcadeData.Height;
     private static readonly int[] s_letters = [1046, 1047, 1048, 1049, 1050, 1051, 1052, 1053, 1050];
     private static readonly int[] s_centers = [39, 67, 96, 124, 153, 181, 224, 251, 279];
@@ -79,7 +78,7 @@ internal sealed class AnimatedTitle
         }
     }
 
-    internal void Draw(PixelScreenData screen, Rgb[] palette, int elapsed)
+    internal void Draw(PixelScreenData screen, Rgb[] palette, int elapsed, int duration)
     {
         var tick = FirstTick + elapsed;
         m_blendPens.Clear();
@@ -116,7 +115,7 @@ internal sealed class AnimatedTitle
         if (tick >= 620)
             Layer(screen, 480, 32, 192, FadeOpacity(tick - 620));
 
-        var inset = Math.Clamp((tick - 864) * 2, 0, Width / 2);
+        var inset = Math.Clamp(Width / 2 - (duration - elapsed) * 2, 0, Width / 2);
         if (inset == 0)
             return;
         for (var y = 0; y < Height; y++)

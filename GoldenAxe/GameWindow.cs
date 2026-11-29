@@ -21,7 +21,7 @@ internal sealed class GameWindow : Window
     private readonly Image m_image;
     private readonly Campaign m_campaign;
 
-    public GameWindow(bool demo, bool sound)
+    public GameWindow(bool sound)
     {
         Title = "Golden Axe";
         Icon = new WindowIcon(AssetLoader.Open(new Uri("avares://GoldenAxe/Assets/GoldenAxe.ico")));
@@ -34,7 +34,7 @@ internal sealed class GameWindow : Window
         m_image = new Image { Source = m_bitmap, Stretch = Stretch.Uniform };
         RenderOptions.SetBitmapInterpolationMode(m_image, BitmapInterpolationMode.None);
         Content = m_image;
-        m_campaign = new Campaign(demo, sound);
+        m_campaign = new Campaign(sound);
         m_timer.Tick += (_, _) => UpdateFrame();
         Opened += (_, _) => { m_clock.Start(); m_timer.Start(); };
         Deactivated += (_, _) => m_campaign.ClearInput();

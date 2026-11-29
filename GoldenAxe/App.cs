@@ -14,8 +14,7 @@ internal sealed class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             var args = desktop.Args ?? [];
-            desktop.MainWindow = new GameWindow(
-                Array.Exists(args, a => a == "--demo"), !Array.Exists(args, a => a == "--mute"));
+            desktop.MainWindow = new GameWindow(sound: !Array.Exists(args, a => a == "--mute"));
         }
         base.OnFrameworkInitializationCompleted();
     }
