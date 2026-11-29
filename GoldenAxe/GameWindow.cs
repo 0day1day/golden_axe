@@ -48,10 +48,7 @@ internal sealed class GameWindow : Window
 
     protected override void OnKeyDown(KeyEventArgs e)
     {
-        if (e.Key == Key.Escape)
-            Close();
-        else
-            m_campaign.SetKey(e.Key, true);
+        m_campaign.SetKey(e.Key, true);
         e.Handled = true;
     }
 

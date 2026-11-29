@@ -17,7 +17,6 @@ Grab the installer for Windows x64, Apple Silicon Mac or Intel Mac. The game ope
 | Space | Jump. Use Shift + Space to dismount. |
 | Tab | Cast your hero’s magic. |
 | 1 / 2 / 3 | Switch to Ax, Tyris or Gilius. Your choice carries over to the next game. |
-| Esc | Quit. |
 
 Want to watch a run? Launch with `--demo` and the coded controller takes the controls. Add `--mute` for quiet play.
 
