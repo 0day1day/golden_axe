@@ -44,6 +44,8 @@ internal sealed class Campaign : IDisposable
     private bool m_fadeInTitle;
     private IArcadeMap m_map;
     private double m_mapSeconds;
+    private PauseScreen m_pause = new();
+    private bool CanPause => m_introTicks == 0 && !m_titleSeconds.HasValue && m_selection == null;
 
     internal static int EndDelayTicks(Game game) => game.RescuingCaptives
         ? CastleRescue.Duration : game.IsCamp && game.Complete ? EndFadeTicks : StageEndTicks;
@@ -66,7 +68,11 @@ internal sealed class Campaign : IDisposable
         }
         if (!m_pressedKeys.Add(key))
             return;
-        if (!IsInteractive)
+        if (key == Key.P && CanPause)
+            m_keyboard.SetKey(key, true);
+        else if (m_pause.Paused)
+            return;
+        else if (!IsInteractive)
             StartCycle();
         else if (m_introTicks == 0 && m_titleSeconds.HasValue)
             StartSelection(demo: false);
@@ -104,6 +110,19 @@ internal sealed class Campaign : IDisposable
 
     public void Update(double elapsed)
     {
+        if (m_keyboard.TakePausePress() && CanPause)
+        {
+            m_pause.Toggle(m_game, m_map != null);
+            m_audio?.SetPaused(m_pause.Paused);
+            m_keyboard.Read();
+        }
+        if (m_pause.Paused)
+        {
+            m_keyboard.Read();
+            Draw(FadeLevel(m_game, m_endTicks));
+            m_pause.Draw(m_pixels, m_renderer, m_game, elapsed);
+            return;
+        }
         if (m_introTicks == 0 && m_titleSeconds is double titleAge)
         {
             m_titleSeconds = titleAge + Math.Max(elapsed, 0);
@@ -187,6 +206,8 @@ internal sealed class Campaign : IDisposable
             audio.Update(music, elapsed, levelVisible ? fade / 30f : m_selection?.Brightness ?? 1f);
         }
         Draw(fade);
+        if (CanPause && m_map == null)
+            m_pause.Draw(m_pixels, m_renderer, m_game, elapsed);
     }
 
     public void CopyFrame(Span<int> destination) => m_pixels.CopyToBgra(destination);
@@ -248,6 +269,7 @@ internal sealed class Campaign : IDisposable
 
     private void StartCycle()
     {
+        m_pause = new PauseScreen();
         m_map?.Dispose();
         m_map = null;
         m_selection = null;
