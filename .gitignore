@@ -1,0 +1,7 @@
+*/bin/**
+*/obj/**
+_ReSharper.Caches/**
+.vs/**
+.idea/*
+/dist/
+TestResults/
