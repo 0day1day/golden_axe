@@ -1,0 +1,31 @@
+{
+  "ProductName": "GoldenAxe",
+  "CompanyName": "Dean Edis (DeanTheCoder)",
+  "PublisherUrl": "https://github.com/deanthecoder/GoldenAxe",
+  "BundleIdentifier": "com.deanthecoder.goldenaxe",
+  "Executable": "GoldenAxe",
+  "Project": "GoldenAxe/GoldenAxe.csproj",
+  "Version": "0.1",
+  "PublishArgs": [
+    "-c",
+    "Release",
+    "--self-contained",
+    "true"
+  ],
+  "Win": {
+    "InnoScript": "Installer/templates/inno.iss",
+    "IconIco": "GoldenAxe/Assets/GoldenAxe.ico",
+    "GUID": "{B4897BB7-73B6-484C-84D8-E43BCE7A138E}",
+    "RuntimeIdentifier": "win-x64",
+    "InstallOpenAL": false,
+    "ShowRunOnStartupTask": false
+  },
+  "Mac": {
+    "RuntimeIdentifiers": [
+      "osx-arm64",
+      "osx-x64"
+    ],
+    "IconIcns": "GoldenAxe/Assets/GoldenAxe.icns",
+    "InfoPlist": "Installer/templates/Info.plist"
+  }
+}
