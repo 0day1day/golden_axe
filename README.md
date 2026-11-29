@@ -65,6 +65,8 @@ Thank you to **atomic14** for documenting the System 16B arcade data. The campai
 
 [atomic14’s Golden Axe project](https://github.com/atomic14/golden-axe)
 
+I built this recreation with some help from OpenAI Codex.
+
 ## License
 
 Licensed under the MIT License. See [LICENSE](LICENSE) for details.
