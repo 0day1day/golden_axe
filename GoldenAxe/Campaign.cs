@@ -115,7 +115,7 @@ internal sealed class Campaign : IDisposable
         else
         {
             m_mapSeconds += Math.Max(0, elapsed);
-            if (!m_map.AdvanceTo(m_mapSeconds))
+            if ((IsInteractive && m_keyboard.Read().AdvanceDialogue) || !m_map.AdvanceTo(m_mapSeconds))
             {
                 m_map.Draw(m_pixels, null, double.PositiveInfinity);
                 m_map.Dispose();
