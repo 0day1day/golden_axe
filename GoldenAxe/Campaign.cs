@@ -72,7 +72,7 @@ internal sealed class Campaign : IDisposable
             m_keyboard.SetKey(key, true);
         else if (m_pause.Paused)
             return;
-        else if (!IsInteractive)
+        else if (!IsInteractive || key == Key.Escape && m_selection != null)
             StartCycle();
         else if (m_introTicks == 0 && m_titleSeconds.HasValue)
             StartSelection(demo: false);

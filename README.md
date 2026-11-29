@@ -44,6 +44,7 @@ Grab the installer for Windows x64, Apple Silicon Mac or Intel Mac. Press any ke
 | --- | --- |
 | Arrow keys | Move across the ground. Double-tap Left or Right to run. |
 | P | Pause or resume. |
+| Esc | Return from hero selection to the title. |
 | Ctrl | Attack, confirm a hero, advance dialogue or skip the map. |
 | Space | Jump. Use Shift + Space to dismount. |
 | Tab | Cast your hero’s magic. |
