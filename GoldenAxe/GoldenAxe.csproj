@@ -2,9 +2,9 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0</TargetFramework>
-    <FileVersion>0.3.0.0</FileVersion>
-    <AssemblyVersion>0.3.0.0</AssemblyVersion>
-    <Version>0.3</Version>
+    <FileVersion>0.4.0.0</FileVersion>
+    <AssemblyVersion>0.4.0.0</AssemblyVersion>
+    <Version>0.4</Version>
     <ApplicationIcon>Assets/GoldenAxe.ico</ApplicationIcon>
     <Company>Dean Edis (DeanTheCoder)</Company>
     <Product>Golden Axe</Product>
