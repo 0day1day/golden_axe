@@ -257,7 +257,7 @@ internal sealed class Campaign : IDisposable
         LoadArea((stage - 1) / 2);
         int hero = HeroPreference.Selected;
         StartGame(stage, hero);
-        m_selection = HeroSelection.Load(m_data, hero, demo: !IsInteractive);
+        m_selection = HeroSelection.Load(m_data, hero, demo: !IsInteractive, playSound: m_game.PlaySound);
         Interlocked.Exchange(ref m_requestedCharacter, -1);
         m_endTicks = 0;
         m_fadeInTitle = m_introTicks > 0;
