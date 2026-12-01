@@ -18,6 +18,11 @@ on:
         required: true
         default: true
         type: boolean
+      build_linux:
+        description: "Build the Linux archive."
+        required: true
+        default: true
+        type: boolean
       create_release:
         description: "Create a GitHub release with generated notes and installer files."
         required: true
@@ -33,4 +38,5 @@ jobs:
       version: ${{ inputs.version }}
       build_windows: ${{ inputs.build_windows }}
       build_macos: ${{ inputs.build_macos }}
+      build_linux: ${{ inputs.build_linux }}
       create_release: ${{ inputs.create_release }}

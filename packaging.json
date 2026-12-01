@@ -20,6 +20,9 @@
     "InstallOpenAL": false,
     "ShowRunOnStartupTask": false
   },
+  "Linux": {
+    "RuntimeIdentifiers": ["linux-x64"]
+  },
   "Mac": {
     "RuntimeIdentifiers": [
       "osx-arm64",
