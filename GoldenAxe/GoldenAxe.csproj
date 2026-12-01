@@ -2,15 +2,17 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0</TargetFramework>
-    <FileVersion>0.8.0.0</FileVersion>
-    <AssemblyVersion>0.8.0.0</AssemblyVersion>
-    <Version>0.8</Version>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <FileVersion>0.9.0.0</FileVersion>
+    <AssemblyVersion>0.9.0.0</AssemblyVersion>
+    <Version>0.9</Version>
     <ApplicationIcon>Assets/GoldenAxe.ico</ApplicationIcon>
     <Company>Dean Edis (DeanTheCoder)</Company>
     <Product>Golden Axe</Product>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="GoldenAxe.Tests" />
+    <PackageReference Include="ppy.SDL3-CS" Version="2026.1002.1" />
     <ProjectReference Include="../DTC.Core/DTC.Core/DTC.Core.csproj" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="11.2.3" />
     <PackageReference Include="Avalonia.Desktop" Version="11.2.3" />

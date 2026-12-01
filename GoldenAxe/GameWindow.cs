@@ -20,6 +20,7 @@ internal sealed class GameWindow : Window
         new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Opaque);
     private readonly Image m_image;
     private readonly Campaign m_campaign;
+    private GamepadController m_gamepad;
 
     public GameWindow(bool sound)
     {
@@ -36,11 +37,17 @@ internal sealed class GameWindow : Window
         Content = m_image;
         m_campaign = new Campaign(sound);
         m_timer.Tick += (_, _) => UpdateFrame();
-        Opened += (_, _) => { m_clock.Start(); m_timer.Start(); };
+        Opened += (_, _) =>
+        {
+            m_gamepad = GamepadController.TryOpen(m_campaign.SetGamepadKey);
+            m_clock.Start();
+            m_timer.Start();
+        };
         Deactivated += (_, _) => m_campaign.ClearInput();
         Closed += (_, _) =>
         {
             m_timer.Stop();
+            m_gamepad?.Dispose();
             m_campaign.Dispose();
             m_bitmap.Dispose();
         };
@@ -62,6 +69,7 @@ internal sealed class GameWindow : Window
     {
         var elapsed = m_clock.Elapsed.TotalSeconds;
         m_clock.Restart();
+        m_gamepad?.Poll(IsActive);
         m_campaign.Update(elapsed);
         m_campaign.CopyFrame(m_frame);
         using (var surface = m_bitmap.Lock())

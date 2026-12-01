@@ -31,6 +31,7 @@ internal sealed class Campaign : IDisposable
     private CodedController m_controller;
     private readonly KeyboardController m_keyboard = new();
     private readonly HashSet<Key> m_pressedKeys = [];
+    private readonly HashSet<Key> m_gamepadKeys = [];
     private readonly PixelScreenData m_pixels;
     private double m_accumulator;
     private int m_endTicks;
@@ -58,15 +59,19 @@ internal sealed class Campaign : IDisposable
     }
     private bool IsInteractive => m_controller == null;
 
-    public void SetKey(Key key, bool down)
+    public void SetKey(Key key, bool down) => SetKey(key, down, m_pressedKeys, m_gamepadKeys);
+
+    public void SetGamepadKey(Key key, bool down) => SetKey(key, down, m_gamepadKeys, m_pressedKeys);
+
+    private void SetKey(Key key, bool down, HashSet<Key> source, HashSet<Key> other)
     {
         if (!down)
         {
-            m_pressedKeys.Remove(key);
-            m_keyboard.SetKey(key, false);
+            if (source.Remove(key) && !other.Contains(key))
+                m_keyboard.SetKey(key, false);
             return;
         }
-        if (!m_pressedKeys.Add(key))
+        if (!source.Add(key) || other.Contains(key))
             return;
         if (key == Key.P && CanPause)
             m_keyboard.SetKey(key, true);
@@ -83,6 +88,7 @@ internal sealed class Campaign : IDisposable
     public void ClearInput()
     {
         m_pressedKeys.Clear();
+        m_gamepadKeys.Clear();
         m_keyboard.Clear();
     }
 

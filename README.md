@@ -38,18 +38,22 @@ I found this little chap’s hopping animation in the original Golden Axe ROM. A
 
 ## Play Golden Axe
 
-Grab the installer for Windows x64, Apple Silicon Mac or Intel Mac. Press any key at the title screen to play. At the skull, press Left or Right to rotate the heroes and Ctrl to choose. [Download Golden Axe](https://github.com/deanthecoder/GoldenAxe/releases/latest)
+Download the installer for Windows x64, the disk image for Apple Silicon or Intel Mac, or the archive for Linux x64. On Linux, extract the archive and run `./GoldenAxe` inside the extracted folder. [Download Golden Axe](https://github.com/deanthecoder/GoldenAxe/releases/latest)
 
-| Control | Action |
-| --- | --- |
-| Arrow keys | Move across the ground. Double-tap Left or Right to run. |
-| P | Pause or resume. |
-| Esc | Return from hero selection to the title. |
-| Ctrl | Attack, confirm a hero, advance dialogue or skip the map. |
-| Space | Jump. Use Shift + Space to dismount. |
-| Tab | Cast your hero’s magic. |
+Press a key or the left face button on a connected gamepad to start. At the skull, move left or right to rotate the heroes, then press Attack to choose.
 
-Leave the title screen idle for 15 seconds to watch a hero play. Press any key during autoplay to return to the title. Launch with `--mute` for quiet play.
+| Action | Keyboard | Gamepad |
+| --- | --- | --- |
+| Move | Arrow keys | D-pad or left stick |
+| Run | Double-tap Left or Right | Double-tap left or right on the D-pad or stick |
+| Attack, choose a hero, advance dialogue or skip the map | Ctrl | Left face button (Xbox X / PlayStation □) |
+| Jump | Space | Top face button (Y / △) |
+| Cast magic | Tab | Right face button (B / ○) |
+| Dismount | Shift + Space | Left shoulder + Jump |
+| Pause or resume | P | Start / Options |
+| Return from hero selection to the title | Esc | Back / View / Create |
+
+Leave the title screen idle for 15 seconds to watch a hero play. Press Attack during autoplay to return to the title. Launch with `--mute` for quiet play.
 
 ## A couple of my other projects
 
