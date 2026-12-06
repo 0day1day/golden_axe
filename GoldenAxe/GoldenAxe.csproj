@@ -3,9 +3,9 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0</TargetFramework>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <FileVersion>0.9.0.0</FileVersion>
-    <AssemblyVersion>0.9.0.0</AssemblyVersion>
-    <Version>0.9</Version>
+    <FileVersion>0.10.0.0</FileVersion>
+    <AssemblyVersion>0.10.0.0</AssemblyVersion>
+    <Version>0.10</Version>
     <ApplicationIcon>Assets/GoldenAxe.ico</ApplicationIcon>
     <Company>Dean Edis (DeanTheCoder)</Company>
     <Product>Golden Axe</Product>

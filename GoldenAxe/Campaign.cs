@@ -45,6 +45,10 @@ internal sealed class Campaign : IDisposable
     private bool m_fadeInTitle;
     private IArcadeMap m_map;
     private double m_mapSeconds;
+    private VictoryAlbum m_album;
+    private double m_albumFadeAt = double.PositiveInfinity;
+    private bool ShowingAlbum => m_map != null && m_game.RescuingCaptives;
+    private double AlbumBrightness => Math.Clamp(1 - (m_mapSeconds - m_albumFadeAt) / 0.8, 0, 1);
     private PauseScreen m_pause = new();
     private bool CanPause => m_introTicks == 0 && !m_titleSeconds.HasValue && m_selection == null;
 
@@ -73,6 +77,11 @@ internal sealed class Campaign : IDisposable
         }
         if (!source.Add(key) || other.Contains(key))
             return;
+        if (ShowingAlbum)
+        {
+            m_albumFadeAt = Math.Min(m_albumFadeAt, m_mapSeconds);
+            return;
+        }
         if (key == Key.P && CanPause)
             m_keyboard.SetKey(key, true);
         else if (m_pause.Paused)
@@ -140,7 +149,7 @@ internal sealed class Campaign : IDisposable
         else
         {
             m_mapSeconds += Math.Max(0, elapsed);
-            if ((IsInteractive && m_keyboard.Read().AdvanceDialogue) || !m_map.AdvanceTo(m_mapSeconds))
+            if (ShowingAlbum ? AlbumBrightness <= 0 : (IsInteractive && m_keyboard.Read().AdvanceDialogue) || !m_map.AdvanceTo(m_mapSeconds))
             {
                 m_map.Draw(m_pixels, null, double.PositiveInfinity);
                 m_map.Dispose();
@@ -197,6 +206,7 @@ internal sealed class Campaign : IDisposable
                     else
                     {
                         m_mapSeconds = 0;
+                        m_albumFadeAt = 58;
                         m_accumulator = 0;
                     }
                 }
@@ -207,9 +217,9 @@ internal sealed class Campaign : IDisposable
         if (m_audio is { } audio)
         {
             var music = m_introTicks > 0 ? 0 : m_titleSeconds.HasValue || m_selection != null ? 0xc5 :
-                m_map != null ? 0xc7 : ArcadeMusic.ForGame(m_game);
+                ShowingAlbum ? 0xca : m_map != null ? 0xc7 : ArcadeMusic.ForGame(m_game);
             var levelVisible = m_map == null && m_introTicks == 0 && !m_titleSeconds.HasValue && m_selection == null;
-            audio.Update(music, elapsed, levelVisible ? fade / 30f : m_selection?.Brightness ?? 1f);
+            audio.Update(music, elapsed, ShowingAlbum ? (float)AlbumBrightness : levelVisible ? fade / 30f : m_selection?.Brightness ?? 1f);
         }
         Draw(fade);
         if (CanPause && m_map == null)
@@ -224,7 +234,8 @@ internal sealed class Campaign : IDisposable
         if (m_map != null)
         {
             pixels.OutputColorCurve = null;
-            m_map.Draw(pixels, null, m_mapSeconds);
+            m_map.Draw(pixels, null, ShowingAlbum ? Math.Min(6, m_mapSeconds) : m_mapSeconds);
+            if (ShowingAlbum) m_album.Draw(pixels, m_mapSeconds, AlbumBrightness);
             return;
         }
 
@@ -257,6 +268,7 @@ internal sealed class Campaign : IDisposable
 
         pixels.SetPalette(GetFadePalette(fade));
         m_renderer.Draw(pixels, m_game, effectOpacity: (byte)(255 * fade / 30));
+        if (fade == 30) m_album.Consider(m_game, pixels, m_renderer);
     }
 
     private void FinishMap()
@@ -301,6 +313,7 @@ internal sealed class Campaign : IDisposable
 
     private void StartGame(int hero)
     {
+        m_album = new VictoryAlbum();
         m_game = new Game(m_data, hero, playOpening: true);
         if (m_audio != null)
             m_game.PlaySound = m_audio.Play;

@@ -29,6 +29,7 @@ internal sealed class ArcadeRenderer
     private static readonly byte[] s_outputColorCurve = Enumerable.Range(0, 256)
         .Select(value => (byte)Math.Round(255 * Math.Pow(value / 255.0, 1.5))).ToArray();
     private readonly ArcadeData m_data;
+    private readonly Dictionary<int, System.Drawing.Rectangle> m_inkBounds = new();
     private readonly PoseFootprint?[] m_footprints;
     private readonly SunShadow[,] m_sunShadows;
     private readonly byte m_orange, m_darkRed, m_filledRed, m_hudRed, m_hudPink, m_blue, m_lightBlue, m_yellow, m_livesYellow;
@@ -1715,6 +1716,45 @@ internal sealed class ArcadeRenderer
                         screen.Pixels[offset] = color;
                 }
             }
+        }
+    }
+
+    internal System.Drawing.Rectangle PhotoBounds(Game game, Fighter fighter)
+    {
+        var actor = fighter.Mount ?? fighter;
+        var pose = actor.Animation.Current;
+        var point = game.ProjectView(actor.X, actor.Z, actor.Y);
+        var x = point.X + pose.Dx * actor.Facing;
+        var y = point.Y + pose.Dy;
+        var bounds = Bounds(pose.Frame, x, y, IsFlipped(actor, pose));
+        if (actor.Rider != null && m_data.Riders.TryGetValue(actor.Animation.Address, out var riders))
+        {
+            var rider = riders[Math.Min(actor.Animation.Index, riders.Length - 1)];
+            bounds = System.Drawing.Rectangle.Union(bounds, Bounds(rider[0], x + rider[2] * actor.Facing,
+                y + rider[3], (rider[1] != 0) ^ actor.Facing < 0));
+        }
+        return bounds;
+
+        System.Drawing.Rectangle Bounds(int index, double anchorX, double anchorY, bool flip)
+        {
+            var frame = m_data.Frames[index];
+            if (!m_inkBounds.TryGetValue(index, out var ink))
+            {
+                int left = frame.Width, top = frame.Height, right = 0, bottom = 0;
+                for (int row = 0; row < frame.Height; row++)
+                for (int col = 0; col < frame.Width; col++)
+                {
+                    if (!IsOpaquePen(m_data.SpritePens[(frame.Y + row) * m_data.SpriteStride + frame.X + col])) continue;
+                    left = Math.Min(left, col);
+                    top = Math.Min(top, row);
+                    right = Math.Max(right, col + 1);
+                    bottom = Math.Max(bottom, row + 1);
+                }
+                ink = System.Drawing.Rectangle.FromLTRB(left, top, right, bottom);
+                m_inkBounds[index] = ink;
+            }
+            return new System.Drawing.Rectangle(SnapSpriteCoordinate(anchorX + (flip ? -frame.Ox - ink.Right : frame.Ox + ink.Left)),
+                SnapSpriteCoordinate(anchorY + frame.Oy + ink.Top), ink.Width, ink.Height);
         }
     }
 
