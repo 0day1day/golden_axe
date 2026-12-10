@@ -5,3 +5,4 @@ _ReSharper.Caches/**
 .idea/*
 /dist/
 TestResults/
+GoldenAxe.Android/native/arm64-v8a/

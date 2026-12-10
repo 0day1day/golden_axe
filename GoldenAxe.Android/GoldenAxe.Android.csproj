@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>30</SupportedOSPlatformVersion>
+    <RuntimeIdentifier>android-arm64</RuntimeIdentifier>
+    <OutputType>Exe</OutputType>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <ApplicationId>com.deanthecoder.goldenaxe</ApplicationId>
+    <ApplicationVersion>10</ApplicationVersion>
+    <ApplicationDisplayVersion>0.10</ApplicationDisplayVersion>
+    <!-- Same names as the desktop build: the game derives its settings folder from Product. -->
+    <AssemblyName>GoldenAxe</AssemblyName>
+    <RootNamespace>GoldenAxe</RootNamespace>
+    <Product>Golden Axe</Product>
+    <!-- The game draws every pixel in C#. Mono's JIT leaves little of the 60 fps budget spare; LLVM-compiled code does. -->
+    <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
+    <EnableLLVM>true</EnableLLVM>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The game itself, unchanged. Only the desktop window and the SDL gamepad stay behind. -->
+    <Compile Include="../GoldenAxe/Campaign.cs;../GoldenAxe/HeroPreference.cs;../GoldenAxe/Game/**/*.cs" Exclude="../GoldenAxe/Game/GamepadController.cs" LinkBase="Game" />
+    <AndroidAsset Include="../GoldenAxe/Assets/GoldenAxe/**/*" Link="Assets/GoldenAxe/%(RecursiveDir)%(Filename)%(Extension)" />
+    <!-- native/arm64-v8a/libraylib.so, built by the Dockerfile, is packaged by the SDK's default **/*.so item. -->
+    <ProjectReference Include="../DTC.Core/DTC.Core/DTC.Core.csproj" />
+    <PackageReference Include="Raylib-cs" Version="7.0.2" />
+  </ItemGroup>
+</Project>
