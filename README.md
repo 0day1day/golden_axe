@@ -1,5 +1,25 @@
 [![Twitter URL](https://img.shields.io/twitter/url/https/twitter.com/deanthecoder.svg?style=social&label=Follow%20%40deanthecoder)](https://twitter.com/deanthecoder) [![GitHub Repo stars](https://img.shields.io/github/stars/deanthecoder/GoldenAxe?style=social&label=Star)](https://github.com/deanthecoder/GoldenAxe/stargazers)
 
+> **Android port for the Retroid Pocket 6.** This fork adds an Android build of [Dean Edis's Golden Axe](https://github.com/deanthecoder/GoldenAxe) (v0.10). The game is his; everything below the next heading is his README. The port only adds the `GoldenAxe.Android` folder and leaves his code untouched.
+>
+> ![The Android port running on a Retroid Pocket 6](img/retroid-pocket-6.gif)
+>
+> **Install:** download `GoldenAxe.apk` from [Releases](https://github.com/0day1day/golden_axe/releases/latest) and sideload it. Needs Android 11 or later on an ARM64 device with a gamepad.
+>
+> | Action | Retroid Pocket 6 |
+> | --- | --- |
+> | Move | D-pad or left stick (double-tap left or right to run) |
+> | Attack, choose a hero, advance dialogue | A |
+> | Jump | B |
+> | Cast magic | Y |
+> | Dismount | L1 + B |
+> | Pause or resume | Start |
+> | Return from hero selection to the title | Select |
+>
+> **Build:** `GoldenAxe.Android/build.sh [ssh-host]` builds `dist/GoldenAxe.apk` in Docker on an x86-64 machine; or run the `docker build` line at the top of `GoldenAxe.Android/Dockerfile` yourself. Clone with `--recursive`.
+>
+> Pull requests are welcome. Same MIT license as the original; Golden Axe's artwork, music and sound effects belong to Sega.
+
 # Golden Axe
 
 **Ride a dragon, steal back your potions and take on Death Adder.** Play the 1989 arcade campaign as Ax Battler, Tyris Flare or Gilius Thunderhead in a native C# recreation for Windows and macOS. The original pixel art, music and sound effects are here, with post-processing effects not possible in the original.

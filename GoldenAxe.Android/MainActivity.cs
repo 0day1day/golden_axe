@@ -98,14 +98,14 @@ public sealed class MainActivity : Activity, Choreographer.IFrameCallback
         m_view.Invalidate();
     }
 
-    // Buttons by position, as on the desktop gamepad: left attacks, top jumps, right casts.
+    // Buttons as labelled on the Retroid Pocket: A attacks, B jumps, Y casts.
     public override bool DispatchKeyEvent(KeyEvent e)
     {
         var key = e.KeyCode switch
         {
-            Keycode.ButtonX => Key.LeftCtrl,
-            Keycode.ButtonY => Key.Space,
-            Keycode.ButtonB => Key.Tab,
+            Keycode.ButtonA => Key.LeftCtrl,
+            Keycode.ButtonB => Key.Space,
+            Keycode.ButtonY => Key.Tab,
             Keycode.ButtonL1 => Key.LeftShift,
             Keycode.ButtonStart => Key.P,
             Keycode.ButtonSelect => Key.Escape,
